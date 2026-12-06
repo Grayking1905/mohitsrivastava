@@ -27,3 +27,15 @@
 - This is procedural constrained animation, not a full rigid-body biomechanics simulation.
 - `node --experimental-strip-types --test tests/motion.test.mjs`: 2 tests passed (101 reachable wave targets, joint/length checks, 30/60/120 Hz spring convergence and interruption).
 - Production build passed. Browser checked wave, read-to-wave, dance, celebration, punch, spin, sleep/wake. No console errors observed.
+
+## Grace walkthrough
+
+- Build and motion tests passed. Confirmed that the eight narration cues map to bundled MP3 files.
+- Exercised the seven demo panels, including the board work limit, sprint scope, standup preview, draft restoration, saved views, admin metrics, sandbox isolation, and simulated assignment.
+- Verified initial narration playback, mute, and the mobile width at 390 pixels. Grace's external demo returned HTTP 200.
+## Project showcase and Grace story
+- `npm run build` passed (typecheck included). Preview served from `dist/` and inspected in Edge at 1440x900 and 390x844.
+- QubitLab and Grace sections show the letter-reveal heading, ambient art, meta row, count-up stats, feature cards, architecture layers and stack ticker. Workbench cards invert on hover.
+- The Grace "The story" dialog opens, Esc closes it, body scroll lock is released and focus returns to the trigger button. The workbench "Read the story" button opens the QubitLab story.
+- No horizontal overflow at 390px. With `prefers-reduced-motion`, stats show final values, letters are visible and the ticker wraps as static text.
+- No browser console errors. New copy is not narrated, so no narration clips were added or changed.

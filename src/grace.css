@@ -1,0 +1,125 @@
+.grace-scene {
+  background-color: #cbd5f5;
+  color: var(--ink);
+}
+.grace-scene .work-intro { max-width: 720px; margin-bottom: 12px; }
+.grace-independence { max-width: 680px; margin: 0 0 26px; line-height: 1.55; }
+.grace-frame { color: var(--ink); box-shadow: 7px 9px 0 #394564; }
+.grace-tour { padding: clamp(12px, 2.8vw, 27px); }
+.grace-tour-overview, .grace-toolbar, .grace-actions, .grace-query,
+.grace-row, .grace-column h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.grace-tour-overview p { margin: 0; font-size: 14px; }
+.grace-tour button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #1b213036;
+  border-radius: 7px;
+  background: #fffdf5;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+.grace-tour button:hover:not(:disabled), .grace-tour button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.grace-tour button:disabled { opacity: .48; cursor: default; }
+.grace-tour-overview button { flex-shrink: 0; background: #ffddb9; }
+.grace-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 16px 0 10px;
+  border-bottom: 1px solid #1b213030;
+}
+.grace-tabs button { background: transparent; }
+.grace-tabs button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+.grace-tour-step p { max-width: 730px; }
+.grace-tour .grace-tour-step > button { flex-shrink: 0; width: 35px; height: 35px; padding: 0; }
+.grace-preview {
+  overflow: hidden;
+  border: 1px solid #28364b;
+  border-radius: 9px;
+  background: #e9eaf2;
+}
+.grace-toolbar {
+  padding: 9px 13px;
+  background: #22344a;
+  color: #f4f3e9;
+}
+.grace-toolbar > span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.grace-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #ffb978;
+  color: var(--ink);
+}
+.grace-mono { font: 500 10px 'DM Mono', monospace; letter-spacing: .04em; text-transform: uppercase; }
+.grace-panel { padding: clamp(10px, 2vw, 18px); }
+.grace-actions { flex-wrap: wrap; justify-content: flex-start; margin-bottom: 12px; }
+.grace-select { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; }
+.grace-select select {
+  max-width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #1b213060;
+  background: #fffdf5;
+  color: var(--ink);
+  font: inherit;
+}
+.grace-board, .grace-split { display: grid; gap: 9px; }
+.grace-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grace-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grace-column { min-width: 0; padding: 8px; background: #d9def0; border-radius: 7px; }
+.grace-column h4 { margin: 0 0 8px; font-size: 12px; }
+.grace-column h4 small { color: #34416b; font-size: 10px; white-space: nowrap; }
+.grace-board-card, .grace-row, .grace-list > .grace-issue, .grace-note {
+  padding: 10px;
+  background: #fffdf5;
+  border: 1px solid #1b213025;
+  border-radius: 7px;
+}
+.grace-board-card + .grace-board-card { margin-top: 7px; }
+.grace-board-card button { margin-top: 8px; }
+.grace-issue, .grace-note { display: grid; gap: 5px; min-width: 0; font-size: 13px; }
+.grace-issue small, .grace-note small { color: #465570; }
+.grace-list { display: grid; gap: 6px; }
+.grace-list > p { margin: 0 0 4px; font-size: 13px; font-weight: 650; }
+.grace-list > p small { display: block; margin-top: 4px; color: #42506a; }
+.grace-row > button, .grace-chip { flex-shrink: 0; }
+.grace-chip { padding: 4px 7px; font-size: 10px; font-weight: 700; background: #ffddb9; border-radius: 4px; }
+.grace-list + .grace-note { margin-top: 10px; }
+.grace-note > strong { font-size: 15px; }
+.grace-note > button { justify-self: start; }
+.grace-feedback { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: #34416b; }
+.grace-feedback + .grace-list { margin-top: 9px; }
+.grace-attachment { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; padding: 7px; background: #e9eaf2; border-radius: 5px; }
+.grace-attachment .grace-issue { flex-basis: 100%; }
+.grace-query { padding: 8px; border-radius: 6px; background: #d9def0; }
+.grace-query code { overflow-wrap: anywhere; font-size: 12px; }
+.grace-metric { padding-top: 5px; }
+.grace-metric label { display: block; font-size: 12px; }
+.grace-metric label > span { float: right; }
+.grace-metric meter { display: block; width: 100%; height: 16px; }
+@media (max-width: 760px) {
+  .grace-scene .wide-content { padding-bottom: 96px; }
+  .grace-scene .section-label { margin-bottom: 25px; }
+  .grace-independence { font-size: 14px; }
+  .grace-tour-overview { align-items: flex-start; flex-direction: column; }
+  .grace-board { grid-template-columns: 1fr; }
+  .grace-column h4 { justify-content: space-between; }
+  .grace-board-card { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .grace-board-card button { flex-shrink: 0; margin-top: 0; }
+}
