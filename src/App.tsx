@@ -4,9 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowUpRight, ArrowRight, Check, Copy, Github, Linkedin, Volume2, VolumeX, Pause, Play, X, Sparkles, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Cue, Gesture, Pose } from './characterTypes'
 import ProjectTour from './ProjectTour'
+import GraceTour from './GraceTour'
+import { ProjectDetails, ProjectHeading, ProjectMeta, ProjectStats } from './ProjectDeck'
+import StoryDialog from './StoryDialog'
+import Workbench from './Workbench'
+import { graceIntro } from './graceCues'
 import useMascotActivity from './useMascotActivity'
 import useNarration from './useNarration'
-import { profile, projects } from './content'
+import { profile, projects, type Project } from './content'
 
 const Companion = lazy(() => import('./Companion'))
 gsap.registerPlugin(ScrollTrigger)
@@ -22,14 +27,15 @@ const processSteps = [
  {title:'Explain',copy:'Next, explain what just happened. Seeing a result is more useful when you know why it changed.'},
  {title:'Refine',copy:'Try it, notice what feels unclear, and improve it. Good feedback and a little room to explore go a long way.'},
 ]
-const chapters = ['home', 'about', 'toolkit', 'work', 'process', 'play', 'collection', 'contact']
-const labels = ['Hello', 'About', 'Toolkit', 'QubitLab', 'Process', 'Play', 'Work', 'Contact']
+const chapters = ['home', 'about', 'toolkit', 'work', 'grace', 'process', 'play', 'collection', 'contact']
+const labels = ['Hello', 'About', 'Toolkit', 'QubitLab', 'Grace', 'Process', 'Play', 'Work', 'Contact']
 const chapterCues: Record<string, Cue> = {
   home: { pose: 'idle', line: 'Hi, I’m Mohit. Let me show you a few things I’ve built.' },
   toolkit: { pose: 'explore', line: 'Pick a tool, and I’ll show you how I use it.' },
   process: { pose: 'think', line: 'Here’s how I go from a question to something you can try. Pick a step.' },
   about: { pose: 'read', line: 'I’m always learning, usually with one too many tabs open.' },
   work: { pose: 'explain', line: 'This is QubitLab. Try a gate and see what it does to a qubit.' },
+  grace: graceIntro,
   play: { pose: 'explore', line: 'Let’s take a quick break. Pick something for me to do.' },
   collection: { pose: 'think', line: 'Here’s what I’ve built so far. I’ve left some room for the next idea.' },
   contact: { pose: 'wave', line: 'If you have an idea you’d like to talk about, I’d love to hear it.' },
@@ -69,14 +75,12 @@ export default function App() {
   const [tool, setTool] = useState(0)
   const [step, setStep] = useState(0)
   const [expanded, setExpanded] = useState(false)
-  const docked = !expanded && (compact || ['work','collection'].includes(chapter))
+  const docked = !expanded && (compact || ['work','grace','collection'].includes(chapter))
   const onLeft = ['about','process','play','collection'].includes(chapter)
   const [settings, setSettings] = useState(false)
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
-  const [details, setDetails] = useState(false)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const lastFocus = useRef<HTMLElement | null>(null)
+  const [storyId, setStoryId] = useState<Project['id'] | null>(null)
   const talkTimer = useRef<number | undefined>(undefined)
   const resetTimer = useRef<number | undefined>(undefined)
   const copyTimer = useRef<number | undefined>(undefined)
@@ -136,15 +140,6 @@ export default function App() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!details) return
-    lastFocus.current = document.activeElement as HTMLElement
-    dialog.current?.showModal()
-    const saved = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = saved; lastFocus.current?.focus() }
-  }, [details])
-
   function trick(action: typeof tricks[number]) {
     clearTimeout(resetTimer.current)
     cue({ pose: action.pose, line: action.line })
@@ -155,6 +150,11 @@ export default function App() {
     setVoice(next); voiceRef.current = next
     if (next) cue({ pose: gesture.pose, line })
     else { stopNarration(); setTalking(false) }
+  }
+  function listenToGrace(next: Cue) {
+    setVoice(true)
+    voiceRef.current = true
+    cue(next)
   }
   async function copyEmail() {
     try {
@@ -179,7 +179,7 @@ export default function App() {
     setLine(next.line)
     sleepNow()
   }
-  const project = projects[0]
+  const [project, grace] = projects
   const words = 'I’m a software engineer who likes making complex ideas feel simple. I build thoughtful interfaces, explore unfamiliar problems, and learn by making things you can actually use.'.split(' ')
 
   return <div className={`experience chapter-${chapter}`} data-activity={activity} data-narrating={voice && talking}>
@@ -204,7 +204,7 @@ export default function App() {
       <section className="scene hero-scene" id="home">
         <div className="hero-topline"><span className="tiny-status"/> AN EXPLORABLE PORTFOLIO <span>VOL. 01 / 2026</span></div>
         <h1 className="hero-title"><span>Ideas into</span><span>interfaces.</span><span className="outline-word">And a little</span><span className="hero-play">play<span className="asterisk">✳</span></span></h1>
-        <div className="hero-bottom"><a href="#about" className="scroll-invite"><span className="round-arrow"><ArrowDown size={21}/></span><span>Scroll to meet the human<br/><b>behind the code.</b></span></a><span className="hero-index">01 — 08</span></div>
+        <div className="hero-bottom"><a href="#about" className="scroll-invite"><span className="round-arrow"><ArrowDown size={21}/></span><span>Scroll to meet the human<br/><b>behind the code.</b></span></a><span className="hero-index">01 — 09</span></div>
       </section>
 
       <section className="scene about-scene" id="about">
@@ -221,19 +221,40 @@ export default function App() {
       <section className="scene work-scene" id="work">
         <div className="wide-content">
           <div className="section-label">03 / AN IDEA MADE REAL</div>
-          <div className="work-heading"><div><span className="small-label">FEATURED PROJECT · 01</span><h2>QubitLab<span>↗</span></h2></div><button className="pill" onClick={() => setDetails(true)}>The story <ArrowUpRight size={18}/></button></div>
+          <ProjectHeading eyebrow="FEATURED PROJECT · 01" project={project} reduced={reduced}><button className="pill" onClick={() => setStoryId(project.id)}>The story <ArrowUpRight size={18}/></button></ProjectHeading>
+          <ProjectMeta project={project}/>
           <p className="work-intro">Quantum computing.<br/><span>Out of the textbook. Into your hands.</span></p>
+          <ProjectStats project={project} reduced={reduced}/>
           <div className="browser-frame reveal"><div className="browser-chrome"><span><i/><i/><i/></span><span>QubitLab / interactive preview</span><span>↗</span></div><ProjectTour onCue={cue}/></div>
+          <ProjectDetails project={project} reduced={reduced}/>
           <div className="work-bottom"><p>Build a circuit. See its state.<br/>Understand what just happened.</p><a className="pill light-pill" href={project.live} target="_blank" rel="noreferrer">Launch QubitLab <ArrowUpRight size={18}/></a></div>
           <div className="project-stack">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
         </div>
       </section>
 
-      <section className="scene process-scene" id="process"><div className="content-right"><div className="section-label">04 / HOW I THINK</div><h2 className="display-heading">A question.<br/><span>Then an experiment.</span></h2><div className="process-tabs" role="group" aria-label="Explore the process">{processSteps.map((item,i)=><button key={item.title} aria-pressed={step===i} onClick={()=>{setStep(i);cue({pose:i===2?'explain':'think',line:item.copy})}}><span>0{i+1}</span>{item.title}<ArrowUpRight size={18}/></button>)}</div><div className="process-detail" aria-live="polite"><span className="process-number">0{step+1}</span><p>{processSteps[step].copy}</p></div><a href="#play" className="line-link">Try a little experiment <ArrowRight size={18}/></a></div></section>
+      <section className="scene grace-scene" id="grace" aria-labelledby="grace-title">
+        <div className="wide-content">
+          <div className="section-label">04 / WORK MANAGEMENT</div>
+          <ProjectHeading id="grace-title" eyebrow="FEATURED PROJECT · 02" project={grace} reduced={reduced}><button className="pill" onClick={() => setStoryId(grace.id)}>The story <ArrowUpRight size={18}/></button><a className="pill" href={grace.repository} target="_blank" rel="noreferrer">View source <ArrowUpRight size={17}/></a></ProjectHeading>
+          <ProjectMeta project={grace}/>
+          <p className="work-intro">{grace.description}</p>
+          <p className="grace-independence">Built from the ground up as an independent project, separate from Jira. Grace connects planning, linked requirements, personal priorities, and admin insights in one workspace.</p>
+          <ProjectStats project={grace} reduced={reduced}/>
+          <div className="browser-frame grace-frame reveal">
+            <div className="browser-chrome"><span><i/><i/><i/></span><span>Grace / interactive preview</span><span>↗</span></div>
+            <GraceTour onCue={cue} onListen={listenToGrace}/>
+          </div>
+          <ProjectDetails project={grace} reduced={reduced}/>
+          <div className="work-bottom"><p>Try out the sample workspace, then explore the full app.</p><a className="pill" href={grace.live} target="_blank" rel="noreferrer">Launch Grace <ArrowUpRight size={18}/></a></div>
+          <div className="project-stack">{grace.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+        </div>
+      </section>
+
+      <section className="scene process-scene" id="process"><div className="content-right"><div className="section-label">05 / HOW I THINK</div><h2 className="display-heading">A question.<br/><span>Then an experiment.</span></h2><div className="process-tabs" role="group" aria-label="Explore the process">{processSteps.map((item,i)=><button key={item.title} aria-pressed={step===i} onClick={()=>{setStep(i);cue({pose:i===2?'explain':'think',line:item.copy})}}><span>0{i+1}</span>{item.title}<ArrowUpRight size={18}/></button>)}</div><div className="process-detail" aria-live="polite"><span className="process-number">0{step+1}</span><p>{processSteps[step].copy}</p></div><a href="#play" className="line-link">Try a little experiment <ArrowRight size={18}/></a></div></section>
 
       <section className="scene play-scene" id="play">
         <div className="content-right">
-          <div className="section-label">05 / A SMALL DETOUR</div>
+          <div className="section-label">06 / A SMALL DETOUR</div>
           <h2 className="display-heading">Code is serious.<br/><span>I’m not always.</span></h2>
           <p className="section-description">A few things my digital self can do.<br/>Pick a reaction, or leave me idle and watch me drift off.</p>
           <div className="play-controls">
@@ -245,17 +266,15 @@ export default function App() {
 
       <section className="scene collection-scene" id="collection">
         <div className="wide-content">
-          <div className="section-label">06 / THE WORKBENCH</div>
-          <div className="collection-title"><h2>Built. Building.<br/><em>To be continued.</em></h2><span>01 PROJECT<br/>02 OPEN SLOTS</span></div>
-          <button className="project-row" onClick={() => setDetails(true)}><span>01</span><strong>QubitLab</strong><span>QUANTUM LEARNING</span><ArrowUpRight/></button>
-          <div className="project-row future-row"><span>02</span><strong>The next experiment</strong><span>SPACE RESERVED</span><span>+</span></div>
-          <div className="project-row future-row"><span>03</span><strong>Something unexpected</strong><span>SPACE RESERVED</span><span>+</span></div>
-          <p className="collection-note">More ideas are on the way. These spaces stay open until there’s something worth sharing.</p>
+          <div className="section-label">07 / THE WORKBENCH</div>
+          <div className="collection-title"><h2>Built. Building.<br/><em>To be continued.</em></h2><span>02 PROJECTS<br/>01 OPEN SLOT</span></div>
+          <Workbench projects={projects} reduced={reduced} onStory={setStoryId}/>
+          <p className="collection-note">The next slot is open for a future project.</p>
         </div>
       </section>
 
       <section className="scene contact-scene" id="contact">
-        <div className="contact-content"><div className="section-label">07 / THE NEXT CHAPTER</div><h2>Good things<br/>start with<br/><em>“hello.”</em><span className="contact-star">✳</span></h2><p>A project, a question, or a wonderfully weird idea.<br/>Let’s see where it goes.</p><div className="email-actions"><a href={`mailto:${profile.email}`}>{profile.email}</a><button onClick={copyEmail} aria-label="Copy email address">{copied ? <Check size={20}/> : <Copy size={20}/>}</button></div><span className="copy-status" role="status">{copied ? 'Copied. Talk soon!' : copyFailed ? 'Select the email address to copy it.' : 'SEND A NOTE ↗ OR COPY THE ADDRESS'}</span><div className="socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={15}/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={15}/></a></div></div>
+        <div className="contact-content"><div className="section-label">08 / THE NEXT CHAPTER</div><h2>Good things<br/>start with<br/><em>“hello.”</em><span className="contact-star">✳</span></h2><p>A project, a question, or a wonderfully weird idea.<br/>Let’s see where it goes.</p><div className="email-actions"><a href={`mailto:${profile.email}`}>{profile.email}</a><button onClick={copyEmail} aria-label="Copy email address">{copied ? <Check size={20}/> : <Copy size={20}/>}</button></div><span className="copy-status" role="status">{copied ? 'Copied. Talk soon!' : copyFailed ? 'Select the email address to copy it.' : 'SEND A NOTE ↗ OR COPY THE ADDRESS'}</span><div className="socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={15}/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={15}/></a></div></div>
         <footer><span>© {new Date().getFullYear()} MOHIT SRIVASTAVA</span><a href="#home">BACK TO THE TOP <ArrowUpRight size={14}/></a></footer>
       </section>
     </main>
@@ -267,6 +286,6 @@ export default function App() {
       <button className="round-tool" onClick={() => setSettings(!settings)} aria-expanded={settings} aria-label="Experience settings">{settings ? <X size={19}/> : <SlidersHorizontal size={19}/>}</button>
     </div>
 
-    {details && <dialog ref={dialog} className="case-dialog" aria-labelledby="case-title" onCancel={() => setDetails(false)} onClick={e => { if (e.target === e.currentTarget) setDetails(false) }}><div className="case-body"><button className="case-close round-tool" aria-label="Close project story" onClick={() => setDetails(false)}><X/></button><span className="section-label">PROJECT 01 / QUBITLAB</span><h2 id="case-title">Make the abstract<br/><em>click.</em></h2><p className="case-lead">{project.description}</p><div className="case-columns"><div><h3>The idea</h3><p>Quantum states are hard to picture in equations alone. QubitLab gives learners a space to build circuits, inspect their effects, and ask questions as they go.</p></div><div><h3>The experience</h3><p>A visual circuit builder, 3D state exploration, and an AI learning companion connect experimentation with explanation.</p></div><div><h3>The stack</h3><p>A Next.js and TypeScript interface, Three.js for spatial visualization, and FastAPI with Qiskit for the quantum side.</p></div></div><div className="case-links"><a className="pill" href={project.live} target="_blank" rel="noreferrer">Open QubitLab <ArrowUpRight size={18}/></a><a className="line-link" href={project.repository} target="_blank" rel="noreferrer">Explore the source <ArrowRight size={18}/></a></div></div></dialog>}
+    {storyId && <StoryDialog key={storyId} project={projects.find(item => item.id === storyId)!} index={projects.findIndex(item => item.id === storyId)} onClose={() => setStoryId(null)}/>}
   </div>
 }

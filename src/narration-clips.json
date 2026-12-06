@@ -42,5 +42,13 @@
   "I’ll go with the light shirt this time.": "41.mp3",
   "The cobalt blue shirt looks good.": "42.mp3",
   "Let’s brighten things up with tangerine.": "43.mp3",
-  "I’ll try the dark blue shirt.": "44.mp3"
+  "I’ll try the dark blue shirt.": "44.mp3",
+  "Grace is my independently built work management platform, separate from Jira. I designed it to connect planning, specifications, personal priorities, team insights, and safe experiments in one workspace.": "grace-intro.mp3",
+  "Grace brings Scrum and Kanban into the same workspace. Move an issue through the board, see the work in progress limit, or switch to the backlog to plan a sprint.": "grace-board.mp3",
+  "My Work brings assignments from different projects into one view. It surfaces overdue work and blockers, then turns your recent progress and current focus into a standup brief.": "grace-mywork.mp3",
+  "In Grace, a requirements document can link directly to the issues that deliver it. The editor supports review states, revision history, restoration, and export.": "grace-docs.mp3",
+  "Grace Query Language lets you filter work across projects and reuse the result as a saved view. Grace parses the query into a structured expression before applying it.": "grace-search.mp3",
+  "The admin dashboard shows feature adoption, workspace activity, and two-step verification status. It helps administrators see where to follow up.": "grace-insights.mp3",
+  "A Grace sandbox lets teams try workspace changes away from production. Make a change in the sandbox and compare it with the untouched production example.": "grace-sandbox.mp3",
+  "Grace scopes access by workspace and project, with distinct roles for owners, admins, members, and viewers. Socket I O keeps open views current and delivers collaboration notifications.": "grace-teams.mp3"
 }

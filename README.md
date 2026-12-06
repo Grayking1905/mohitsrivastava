@@ -1,6 +1,6 @@
 # Mohit — an explorable portfolio
 
-An eight-chapter software engineering portfolio built with React, TypeScript, Three.js, GSAP and Vite. QubitLab is the featured project, with two slots reserved for future work.
+An interactive software engineering portfolio built with React, TypeScript, Three.js, GSAP and Vite. It features QubitLab, Grace, and a journal.
 
 ## Develop
 
@@ -18,6 +18,7 @@ Run the motion regression tests with `node --experimental-strip-types --test tes
 - `src/App.tsx` and `src/experience.css`: chapters, responsive layout, navigation and interaction controls.
 - `src/content.ts`: profile, project and contact links.
 - `src/ProjectTour.tsx`: interactive QubitLab walkthrough.
+- `src/GraceTour.tsx` and `src/graceCues.ts`: Grace’s interactive sample workspace and chapter narration.
 - `src/Blog.tsx`, `src/blog.css`, and `src/blogPosts.ts`: the journal, topic filters, article pages, and post content. Add a post to `posts` with a unique URL slug, category, date, sections, diagram, and source links. The first post is featured; cover art lives in `public/blog/`.
 - `src/Companion.tsx`, `src/mascotRig.ts` and `src/naturalMotion.ts`: avatar rendering, model and motion.
 - `src/useMascotActivity.ts`: sleep and wake behavior.
